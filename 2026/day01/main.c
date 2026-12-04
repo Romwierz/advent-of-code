@@ -12,6 +12,11 @@
 #define BUF_SIZE 65536
 #define NO_OF_DIGITS_MAX 100
 
+typedef enum {
+    SORT_FROM_LARGEST,
+    SORT_FROM_SMALLEST,
+} sort_order_t;
+
 const char* input_ids[] = {
     "57",
     "57",
@@ -101,11 +106,9 @@ void dump_list(ID_array ids) {
     printf("\n");
 }
 
-// Pass pointer to empty array of string that will be filled with most frequent ids by this function
-void get_n_most_frequent(ID_array ids, unsigned int n, ID* most_frequent) {
-    if (most_frequent == NULL)
+void sort(ID_array* ids, sort_order_t sorder) {
+    if (ids == NULL)
         return;
-
     // XOR tricks:
     //  x ^ 0 = x
     //  x ^ x = 0
@@ -113,21 +116,43 @@ void get_n_most_frequent(ID_array ids, unsigned int n, ID* most_frequent) {
     // x1 = x0 ^ y0
     // y1 = x1 ^ y0 = x1 ^ y0 ^ y0 = x0 = x
     // x2 = x1 ^ y1 = x0 ^ y0 ^ x = y0 = y
-    for (int i = 0; i < ids.count - 1; ++i) {
-        for (int j = i + 1; j < ids.count; ++j) {
-            if (ids.list[i].count < ids.list[j].count) {
+    for (int i = 0; i < ids->count - 1; ++i) {
+        for (int j = i + 1; j < ids->count; ++j) {
+            if (sorder == SORT_FROM_LARGEST && ids->list[i].count < ids->list[j].count) {
                 ID tmp;
-                tmp = ids.list[i];
-                ids.list[i] = ids.list[j];
-                ids.list[j] = tmp;
+                tmp = ids->list[i];
+                ids->list[i] = ids->list[j];
+                ids->list[j] = tmp;
+            }
+            else if (sorder == SORT_FROM_SMALLEST && ids->list[i].count > ids->list[j].count) {
+                ID tmp;
+                tmp = ids->list[i];
+                ids->list[i] = ids->list[j];
+                ids->list[j] = tmp;
             }
         }
     }
+}
 
+// Pass pointer to empty array of string that will be filled with n most frequent ids by this function
+void get_n_most_frequent(ID_array ids, unsigned int n, ID* most_frequent) {
+    if (most_frequent == NULL)
+        return;
+    sort(&ids, SORT_FROM_LARGEST);
     memcpy(most_frequent, ids.list, n * sizeof(ID));
     for (int i = 0; i < n && i < ids.count; ++i) {
         printf("Most frequent %d: ID %s [%d times]\n", i + 1, most_frequent[i].id, most_frequent[i].count);
-        // most_frequent[i] = ids.list[i];
+    }
+}
+
+// Pass pointer to empty array of string that will be filled with n least frequent ids by this function
+void get_n_least_frequent(ID_array ids, unsigned int n, ID* least_frequent) {
+    if (least_frequent == NULL)
+        return;
+    sort(&ids, SORT_FROM_SMALLEST);
+    memcpy(least_frequent, ids.list, n * sizeof(ID));
+    for (int i = 0; i < n && i < ids.count; ++i) {
+        printf("Least frequent %d: ID %s [%d times]\n", i + 1, least_frequent[i].id, least_frequent[i].count);
     }
 }
 
@@ -162,7 +187,9 @@ int main(void) {
     size_t unique_ids_cnt = 0;
     size_t all_ids_cnt;
     ID most_frequent_ids[3] = {0};
-    unsigned long int solution = 0;
+    ID least_frequent_ids[3] = {0};
+    unsigned long int part1_solution = 0;
+    unsigned long int part2_solution = 0;
     ID_array unique_ids = {
         .list = NULL,
         .count = 0
@@ -194,10 +221,18 @@ int main(void) {
     dump_list(unique_ids);
     printf("All IDs: %ld\n", all_ids_cnt);
     printf("Unique IDs: %ld\n", unique_ids_cnt);
+
     get_n_most_frequent(unique_ids, 3, most_frequent_ids);
-    solution = atoi(most_frequent_ids[0].id) * atoi(most_frequent_ids[1].id) * atoi(most_frequent_ids[2].id);
+    part1_solution = atoi(most_frequent_ids[0].id) * atoi(most_frequent_ids[1].id)
+        * atoi(most_frequent_ids[2].id);
+
+    get_n_least_frequent(unique_ids, 3, least_frequent_ids);
+    part2_solution = atoi(least_frequent_ids[0].id) * atoi(least_frequent_ids[1].id)
+        * atoi(least_frequent_ids[2].id);
+
     printf("------------------------------------------------\n");
-    printf("Solution is %ld\n", solution);
+    printf("Part 1 solution is %ld\n", part1_solution);
+    printf("Part 2 solution is %ld\n", part2_solution);
 
     fclose(fp);
     free(unique_ids.list);

@@ -39,29 +39,21 @@ void map_deinit(Map* map) {
 }
 
 bool check_top_right(Map* map, size_t top_left_idx, uint32_t side_len) {
-    bool ret = 0;
     size_t tp_candidate_idx = top_left_idx + side_len;
     size_t tp_candidate_idx_max = (top_left_idx / map->line_len + 1) * map->line_len - 1;
-    // size_t tp_candidate_idx_max = (top_left_idx % map->line_len) + side_len;
-    if (tp_candidate_idx <= tp_candidate_idx_max && tp_candidate_idx < map->count && map->grids[top_left_idx + side_len] == TREE)
-        ret = 1;
-    return ret;
+
+    return tp_candidate_idx <= tp_candidate_idx_max &&
+        tp_candidate_idx < map->count && map->grids[top_left_idx + side_len] == TREE;
 }
 
 bool check_bottom_left(Map* map, size_t top_left_idx, uint32_t side_len) {
-    bool ret = 0;
     size_t bl_candidate_idx = top_left_idx + map->line_len * side_len;
-    if (bl_candidate_idx < map->count && map->grids[bl_candidate_idx] == TREE)
-        ret = 1;
-    return ret;
+    return bl_candidate_idx < map->count && map->grids[bl_candidate_idx] == TREE;
 }
 
 bool check_bottom_right(Map* map, size_t bottom_left_idx, uint32_t side_len) {
-    bool ret = 0;
     size_t br_candidate_idx = bottom_left_idx + side_len;
-    if (br_candidate_idx <= map->count && map->grids[bottom_left_idx + side_len] == TREE)
-        ret = 1;
-    return ret;
+    return br_candidate_idx <= map->count && map->grids[bottom_left_idx + side_len] == TREE;
 }
 
 int main(void) {
@@ -117,14 +109,6 @@ int main(void) {
                 continue;
             printf("*");
             map.tree_squares_count++;
-
-            // if (check_top_right(&map, i, side_len)) {
-            //     if (check_bottom_left(&map, i, side_len))
-            //         if (check_bottom_right(&map, i, side_len)) {
-            //             printf(".");
-            //             map.tree_squares_count++;
-            //         }
-            // }
         }
         printf("\n");
     }
